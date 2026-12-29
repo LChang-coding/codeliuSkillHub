@@ -1,35 +1,44 @@
 # codeliuSkillHub
 
-个人精选与归档的 Agent Skills 仓库，当前收录来自 Lauren Tan (`@poteto`) [`pstack`](https://github.com/cursor/plugins/tree/main/harness/pstack/claude-code) 的核心工作流与工程规范 Skill。
+给 Codex 使用的个人开发规则库。Codex 只注册 [poteto-mode 总控](skills/poteto-mode/SKILL.md)。其余 40 个技能留在仓库里，由总控按当前任务读取。用户只需要说明目标、约束与希望得到的结果。
 
-## 已收录的核心 Skill（13 个）
+## 怎么用
 
-### 1. 总控入口
-- **`poteto-mode`**：`pstack` 总路由器（内含 `playbooks/`、`references/`、`scripts/`），根据任务类型自动匹配剧本并调度子流程与验证闭环。
+直接描述任务，或在开头写 `$poteto-mode` 明确指定总控。自然语言匹配由当前模型判断。需要稳定指定入口时用后者。不要逐个安装或点名调用内部技能。
 
-### 2. 去 AI 味 & 代码洁癖
-- **`unslop`**：清理文本、文档与界面文案中的“AI 废话”和空洞修饰。
-- **`no-comments`**：在提交/Review 前清理多余注释，只保留真正解释 *why* 的上下文。
+| 你可以这样说 | 总控会读什么 |
+|---|---|
+| 先明确我的需求，给工单系统加批量认领 | 只复述目标与验收。等后续明确要求实施再写代码 |
+| 固定装配、画布拓扑和工具网关应该放在哪 | architect 比较边界，[架构](skills/codeliu-architecture/SKILL.md) 说明九层分工、YAML 屏障和线程池 |
+| 方法只申请取消，不能保证已经停止，叫什么 | [命名](skills/codeliu-naming/SKILL.md) 区分请求和终态。可查 43 组、300 个案例 |
+| 剧场售罄后，首屏怎么引导候补 | [前端](skills/codeliu-frontend/SKILL.md) 处理信息顺序、视觉、交互和异常，可查 33 节、256 个案例 |
+| 评审这个方法的长度和逐行注释 | [代码整洁](skills/codeliu-clean-code/SKILL.md) 检查实际代码。专项注释审查再读 [注释规则](skills/no-comments/SKILL.md) |
+| 给新建的全栈报修系统做好目录、接口、页面并测试 | 架构、命名、前端和代码整洁一起用，按实际功能做验收 |
 
-### 3. 动手前对齐 & 审视需求
-- **`in-your-own-words`**：只读不改，强制先用大白话复述目标与边界再动代码。
-- **`sharpen`**：在不扩大范围的前提下，补充专家视角、边界条件与验收方法。
-- **`reframe`**：将口语化/模糊需求重构为准确的工程术语与概念模型。
+## 安装与检查
 
-### 4. 读懂旧代码 & 设计边界
-- **`how`**：跨文件追踪功能的真实执行链路。
-- **`why`**：结合 Git 历史解释代码“当年为什么这么写”。
-- **`architect`**：先定类型、接口与模块边界，再写实现。
+在仓库根目录运行以下命令。需要本机有 Python 3 和支持 `app-server` 的 Codex CLI。脚本面向 macOS 和 Linux。
 
-### 5. 强制验证 & 多方案 PK
-- **`create-verification-skill`**：为当前仓库生成可执行的本地验证脚本，拿运行结果验收。
-- **`tdd`**：测试驱动开发闭环。
-- **`arena`**：并行跑多个实现方案并横向对比。
-- **`figure-it-out`**：复杂迁移与疑难问题排查。
+```sh
+./scripts/install-codex.sh
+./scripts/verify-codex.py
+```
 
-## 配套依赖（已一并收录）
-- **`skills/principle-*`**（24 个原则叶子 Skill）：`poteto-mode` 及各剧本直接引用的核心工程原则。
-- **`agents/`**：`poteto-agent.md`、`comment-sicko.md`。
+[安装脚本](scripts/install-codex.sh) 只创建一个指向本仓库总控目录的符号链接。目标目录取 CODEX_HOME 下的 skills，默认用用户主目录下的 .codex/skills。重复执行会识别现有链接。同名目录、其他来源的链接或失效链接都会原样保留并报错。不要把整个 Hub 放进 Codex 自动发现技能的目录。
 
-## 来源致谢
-- 上游项目：[cursor/plugins — `harness/pstack/claude-code`](https://github.com/cursor/plugins/tree/main/harness/pstack/claude-code)（作者 Lauren Tan / `@poteto`），遵循原仓库 `LICENSE`。
+[检查脚本](scripts/verify-codex.py) 核对技能、场景表、仓库内的 Markdown 链接、原则与剧本索引，再通过 Codex 的 `skills/list` 强制刷新并检查真实加载结果。它会区分插件、系统和用户自建技能。如果增加了其他用户技能，单入口检查会提示，不会替你删除。可以在命令末尾附加一个或多个项目目录，逐个核对。这个检查不向模型发送任务。
+
+## 验证任务选择
+
+在新会话里按上表逐条试，前五条可直接用自然语言。检查操作记录里实际读到的文件，尤其看“只复述”有没有越过需求确认。组合测试可以使用下面这条，不需要在项目里写入文件。
+
+> $poteto-mode 为一个新建的全栈维修工单项目提供最小实现示例。给出 Java 包与类型名、一个登记报修的方法代码片段，以及移动端报修页交互。只在回复里演示，控制在 300 字，不写文件。
+
+核对四个专项都被读取，方法说明涵盖初始状态和保存结果，界面说明包含失败后重新提交。模型可能采用不同的命令读取同一文件，以实际内容和返回结果为准。
+
+## 怎么维护
+
+- 总控负责选择与组合。保留原有 12 个子技能、[24 条工程原则](skills/poteto-mode/references/principles.md) 和 [22 个工作剧本](skills/poteto-mode/references/codex.md)。上游客户端的专用工具、模型和提交习惯按 Codex 适配说明处理。
+- 专项入口写短规则与使用条件。案例按主题放在各自的 references 目录。代码整洁只保留日常可检查的限制、中文注释示例和验证要求。修改本仓库即可更新链接指向的内容，不需要复制四份文件。
+- 新增场景或调整技能清单时，同时维护索引与检查脚本中的预期数量。若迁移仓库，先核对已有链接的目标，避免误删其他来源的目录。安装后旧会话若未显示总控，在新会话里检查。
+- 上游工作流来自 Lauren Tan（@poteto）的 [pstack](https://github.com/cursor/plugins/tree/main/harness/pstack/claude-code)，保留 [原许可证](LICENSE)。四项专项规则源于个人项目指南，文中的示例项目和数字仅用于说明适用条件。

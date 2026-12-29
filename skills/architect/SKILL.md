@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Architect
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+Codex 执行前读 [工具与权限适配](../poteto-mode/references/codex.md)。下文的专用工具、模型和委派步骤按该说明处理。
 
 Before writing code, trace every system the change touches, then sketch two different shapes for it (types, signatures, module boundaries) and pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Redesign instead of patching if workarounds repeat.
 

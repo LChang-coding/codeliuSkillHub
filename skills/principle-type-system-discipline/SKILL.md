@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Type System Discipline
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+Codex 执行前读 [工具与权限适配](../poteto-mode/references/codex.md)。下文的专用工具、模型和委派步骤按该说明处理。
 
 Make the compiler reject impossible states, mismatched primitives, and unhandled variants.
 
